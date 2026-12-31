@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Triton Clip</title>
+<meta name="claude:search" content="Triton Clip is a phone-friendly button board for casters. Tap what just happened in a live match and it copies a ready-made clip request with the game, map, time and length, to paste into Claude. It also keeps a list of the moments and has preset messages for after the stream. Dark purple with big yellow and white buttons, like a soundboard or stream deck.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Tap what happened in a live match and copy a ready clip request to paste into Claude. Your list stays on your device.">
+<meta name="theme-color" content="#7c3aed"><meta name="apple-mobile-web-app-title" content="Triton Clip">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#150d26;--panel:#241640;--line:#46306f;--ink:#fff;--soft:#cfc4e8;--y:#ffd400;--pu:#7c3aed;--dk:#0e0a18}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.go,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-style:italic;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:26px}p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
+input,textarea,select{width:100%;min-height:48px;padding:10px 12px;background:var(--dk);border:1px solid var(--line);border-radius:6px;font-size:16px}
+textarea{min-height:96px;resize:vertical}
+label{display:block;font-weight:600;font-size:15px}label>*{margin-top:6px;font-weight:400}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+main,.top>div{max-width:1040px;margin:auto;padding-inline:16px}
+.soft{color:var(--soft);font-size:15px}
+.line{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-weight:600}
+.yes{background:var(--y);color:var(--dk);border-radius:6px;padding:10px 18px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--pu);padding-top:env(safe-area-inset-top,0px)}body{padding-bottom:env(safe-area-inset-bottom,0px)}.top>div{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 20px;padding-top:14px}
+h1{font-size:34px;padding-bottom:10px}
+nav{display:flex;gap:4px}nav button{background:none;padding:8px 16px;font-weight:700;border-radius:6px 6px 0 0}
+nav button[aria-selected=true]{background:var(--bg)}
+</style>
+<header class="top"><div><h1>Triton Clip</h1>
+<nav role="tablist" aria-label="Screens"><button role="tab" id="t-live" data-tab="live">Live</button><button role="tab" id="t-after" data-tab="after">After</button><button role="tab" id="t-setup" data-tab="setup">Setup</button></nav></div></header>
+
+<main>
+<style>
+section{padding-block:16px 40px}
+#live{display:grid;gap:16px}
+.game{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+.step{display:flex;align-items:center;background:var(--panel);border-radius:6px}.step button{width:48px;min-height:52px;background:none;font-size:26px;font-weight:700}
+.step b{font:italic 800 26px "Barlow Condensed",sans-serif;min-width:82px;text-align:center}
+.game select{min-height:52px;background:var(--panel);border:0}
+#pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.go{min-height:84px;padding:10px 8px;border-radius:8px;background:#fff;color:var(--dk);font-size:27px}
+.go.hot{background:var(--y)}.go:active{transform:scale(.97)}
+.own{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.seg{display:flex;background:var(--panel);border-radius:6px;padding:4px;gap:4px}.seg button{flex:1;background:none;border-radius:4px;font-weight:600;font-size:15px;padding:4px}
+.seg button[aria-pressed=true]{background:var(--pu)}
+#msg{background:var(--dk);border-radius:8px;padding:14px 16px;border:2px solid var(--line)}#msg.ok{border-color:var(--y)}
+#msg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;height:164px;grid-template-rows:52px 1fr}#msg .big{font-size:23px}#msg pre{grid-column:1/-1;height:100%;overflow-y:auto}
+#msg pre,.pre pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.45 Barlow,sans-serif;user-select:text;-webkit-user-select:text}
+@media(min-width:760px){#pads{grid-template-columns:repeat(4,minmax(0,1fr))}.go{min-height:104px}}
+</style>
+<section id="live" role="tabpanel" aria-labelledby="t-live">
+  <div class="game"><div class="step"><button id="gm" aria-label="Previous game">&minus;</button><b id="gn" aria-live="polite"></b><button id="gp" aria-label="Next game">+</button></div>
+  <select id="map" aria-label="Map"></select></div>
+  <div id="msg" aria-live="polite"><p class="big" id="mh">Tap what happened</p><button class="line" id="again" hidden>Copy again</button><pre id="mt" tabindex="0">The message is copied right away. Then paste it to Claude.</pre></div>
+  <div id="pads"></div>
+  <form class="own" id="ownf"><input id="own" aria-label="Something else" placeholder="Something else, like 1v3 with a sniper" autocomplete="off"><button class="yes">Copy</button></form>
+  <div class="opts"><div class="seg" id="len" role="group" aria-label="Clip length"></div><div class="seg" id="snd" role="group" aria-label="Sound"></div></div>
+  <style>
+  .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+  #log{list-style:none;margin:0;padding:0}#log li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  #log b{display:block;font-size:17px}#log .line{padding:8px 12px}
+  </style>
+  <div class="head"><h2 id="lh">Your clip list</h2><button class="yes" id="all" hidden>Copy whole list</button></div>
+  <p class="soft" id="empty">Every moment you tap is saved here, so nothing gets lost while you cast.</p>
+  <ul id="log"></ul>
+  <button class="line" id="clear" hidden>Start a new cast</button>
+</section>
+
+<style>
+#after,#setup{display:grid;gap:18px}
+.pre{display:grid;gap:10px;padding-bottom:18px;border-bottom:1px solid var(--line)}.pre h2{font-size:23px}.pre div{display:flex;gap:8px}
+#pres{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.pre pre{color:var(--soft)}
+form.add{display:grid;gap:12px;background:var(--panel);padding:16px;border-radius:8px}
+</style>
+<section id="after" role="tabpanel" aria-labelledby="t-after" hidden>
+  <div id="pres"></div>
+  <form class="add" id="addf"><h2>Add your own message</h2><label for="pn">Name<input id="pn" autocomplete="off" placeholder="Post tonight"></label><label for="pt">Message<textarea id="pt" placeholder="Schedule this for 8 PM on Instagram and TikTok."></textarea></label><button class="yes">Save message</button><p class="soft" id="pe" role="status"></p></form>
+</section>
+
+<section id="setup" role="tabpanel" aria-labelledby="t-setup" hidden>
+  <label for="ev">Event<input id="ev" autocomplete="off" placeholder="FFWS SEA, Week 2"></label>
+  <label for="ln">Stream link<input id="ln" inputmode="url" autocomplete="off" placeholder="https://www.youtube.com/live/..."></label>
+  <div class="pre" id="first"><h2>Send this before you cast</h2><p class="soft">Paste it once, so Claude knows what CLIP means.</p><pre id="fm"></pre><div><button class="yes" id="fc">Copy</button></div></div>
+</section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),KEY='triton-clip-v1';
+const MAPS=['Bermuda','Purgatory','Kalahari','Alpine','NexTerra','Solara'];
+const PADS=['Clutch','Booyah','Squad wipe','Big play','Last zone','Team out early','My call','Funny moment'];
+const LENS={s:['Short 10s',6,4],n:['Normal 15s',10,5],l:['Long 30s',20,10]},SNDS={v:'With voice',p:'Picture only'};
+let S={tab:'live',game:1,map:'',len:'n',snd:'v',ev:'',ln:'',log:[],n:0,mine:[]},last='',lock=0,arm=0;
+const load=()=>{try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
+const when=t=>{const d=new Date(t),o=-d.getTimezoneOffset(),h=o/60;return d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'})+' (UTC'+(h<0?'':'+')+h+')'};
+const clip=c=>['CLIP '+c.n+': '+c.what,'Game '+c.game+(c.map?', '+c.map:''),'I tapped at '+when(c.t)+', just after it happened','Get '+LENS[c.len][1]+' seconds before and '+LENS[c.len][2]+' seconds after',c.snd==='v'?'Keep the casting voice':'Picture only, no sound needed',S.ev&&'Event: '+S.ev,S.ln&&'Stream: '+S.ln].filter(Boolean).join('\n');
+const list=()=>S.log.slice().reverse().map(c=>c.n+'. '+c.what+', Game '+c.game+(c.map?' '+c.map:'')+', '+when(c.t)+', '+LENS[c.len][1]+'s before and '+LENS[c.len][2]+'s after'+(c.snd==='v'?'':', picture only')).join('\n');
+const link=()=>S.ln||'(paste the link here)',ev=()=>S.ev?' from '+S.ev:'';
+const first=()=>'I\'m about to cast'+(S.ev?' '+S.ev:'')+'. When I send a message that starts with CLIP, find that moment on the live stream using my Mac, capture it smoothly at full speed with the sound, and save it. Don\'t edit yet. Reply with one short line so I can keep casting. If you can\'t rewind the stream, keep the CLIP message and get it from the replay later.\nStream: '+link();
+const PRE=[
+['Get my clips from the replay',()=>'The stream is over. Replay: '+link()+'\nFind and capture these moments'+ev()+'. My times are when I tapped, so the moment is a little earlier:\n'+(list()||'(your clip list goes here)')],
+['Edit my clips',()=>'Edit my clips'+ev()+' into vertical videos with the Caster bar captions. Keep my casting voice and make sure the video isn\'t laggy. Send me the best one first.'],
+['Captions',()=>'Give me captions for YouTube, TikTok and Instagram for this clip. Short, punchy and casual, few numbers, no emojis.'],
+['Cover photo',()=>'Make a cover photo for this clip. Don\'t give away what happens.'],
+['Fix the clip',()=>'This clip starts too late. Redo it with 5 more seconds before, and check that it plays smoothly.'],
+['VivoBook: download replay',()=>'Download this with Triton Grab in 720p: '+link()]];
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  const a=el('textarea',{value:t,readOnly:true});a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();a.setSelectionRange(0,t.length);let k=false;try{k=document.execCommand('copy')}catch(e){}a.remove();return k}
+async function show(t,name){last=t;$('mt').textContent=t;$('again').hidden=false;const k=await copy(t);$('mh').textContent=k?name+' copied. Now paste it':'Press and hold the text to copy it';$('msg').classList.toggle('ok',k);
+  if(!k){const r=document.createRange();r.selectNodeContents($('mt'));const s=getSelection();s.removeAllRanges();s.addRange(r)}}
+const flash=async(b,t)=>{const k=await copy(t),o=b.dataset.o||(b.dataset.o=b.textContent);b.textContent=k?'Copied':'Hold the text to copy';clearTimeout(b.t);b.t=setTimeout(()=>b.textContent=o,1800)};
+function tap(what){const t=Date.now();if(t-lock<700)return;lock=t;const c={n:++S.n,what,game:S.game,map:S.map,len:S.len,snd:S.snd,t};S.log.unshift(c);save();draw();show(clip(c),'Clip '+c.n)}
+function seg(id,o,k){$(id).replaceChildren(...Object.keys(o).map(v=>{const b=el('button',{type:'button',textContent:k==='len'?o[v][0]:o[v],onclick(){S[k]=v;save();draw()}});b.setAttribute('aria-pressed',S[k]===v);return b}))}
+function draw(){
+  for(const t of['live','after','setup']){$(t).hidden=S.tab!==t;$('t-'+t).setAttribute('aria-selected',S.tab===t)}
+  $('gn').textContent='Game '+S.game;$('map').value=S.map;seg('len',LENS,'len');seg('snd',SNDS,'snd');
+  $('empty').hidden=!!S.log.length;$('all').hidden=$('clear').hidden=!S.log.length;
+  $('lh').textContent=S.log.length?'Your clip list: '+S.log.length:'Your clip list';
+  $('log').replaceChildren(...S.log.map(c=>el('li',{},el('div',{},el('b',{textContent:c.n+'. '+c.what}),el('span',{className:'soft',textContent:'Game '+c.game+(c.map?', '+c.map:'')+', '+new Date(c.t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})})),el('button',{className:'line',textContent:'Copy',onclick(){flash(this,clip(c))}}),el('button',{className:'line',textContent:'Delete',ariaLabel:'Delete clip '+c.n,onclick(){S.log=S.log.filter(x=>x!==c);save();draw()}}))));
+  $('pres').replaceChildren(...PRE.map(([n,f])=>card(n,f())),...S.mine.map(m=>card(m.n,m.t,m)));
+  $('fm').textContent=first()}
+function card(n,t,m){const d=el('div',{},el('button',{className:'yes',textContent:'Copy',onclick(){flash(this,t)}}));if(m)d.append(el('button',{className:'line',textContent:'Delete',onclick(){S.mine=S.mine.filter(x=>x!==m);save();draw()}}));return el('article',{className:'pre'},el('h2',{textContent:n}),el('pre',{textContent:t}),d)}
+function start(d){load();if(d&&d.S)Object.assign(S,d.S);
+  $('map').append(el('option',{value:'',textContent:'Map (optional)'}),...MAPS.map(m=>el('option',{value:m,textContent:m})));
+  $('pads').append(...PADS.map((p,i)=>el('button',{className:'go'+(i<2?' hot':''),textContent:p,onclick(){tap(p)}})));
+  $('ev').value=S.ev;$('ln').value=S.ln;if(d&&d.f)for(const i in d.f)$(i).value=d.f[i];draw()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;save();draw();scrollTo(0,0)});
+$('gm').onclick=()=>{S.game=Math.max(1,S.game-1);save();draw()};$('gp').onclick=()=>{S.game++;S.map='';save();draw()};
+$('map').onchange=e=>{S.map=e.target.value;save()};
+$('again').onclick=()=>show(last,'Message');
+$('ownf').onsubmit=e=>{e.preventDefault();const v=$('own').value.trim();if(v){tap(v);$('own').value='';$('own').blur()}};
+$('all').onclick=e=>flash(e.currentTarget,PRE[0][1]());
+$('clear').onclick=e=>{const b=e.currentTarget;if(!arm){arm=setTimeout(()=>{arm=0;b.textContent='Start a new cast'},4000);b.textContent='Tap again to erase the list';return}clearTimeout(arm);arm=0;b.textContent='Start a new cast';Object.assign(S,{log:[],n:0,game:1,map:'',ev:'',ln:''});$('ev').value=$('ln').value='';last='';$('mh').textContent='Tap what happened';$('mt').textContent='The message is copied right away. Then paste it to Claude.';$('again').hidden=true;$('msg').classList.remove('ok');save();draw()};
+for(const i of['ev','ln'])$(i).oninput=e=>{S[i]=e.target.value.trim();save();draw()};
+$('fc').onclick=e=>flash(e.currentTarget,first());
+$('addf').onsubmit=e=>{e.preventDefault();const n=$('pn').value.trim(),t=$('pt').value.trim();if(!n||!t){$('pe').textContent='Add a name and a message first.';return}S.mine.push({n,t});$('pn').value=$('pt').value='';$('pe').textContent='Saved.';save();draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,f:{own:$('own').value,pn:$('pn').value,pt:$('pt').value}}));
+hot?.ready?hot.ready(start):start(hot?.data);
+navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch?.(()=>{});}</script></body></html>
