@@ -1,5 +1,5 @@
 // Lets the app open with no internet. Always tries for the newest version first.
-const CACHE = 'triton-clip', FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const CACHE = 'triton-clip', FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png', ...['bermuda', 'purgatory', 'kalahari', 'nexterra', 'solara', 'alpine'].map(m => 'maps/' + m + '.webp')];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
